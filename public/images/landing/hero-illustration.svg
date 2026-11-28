@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" fill="none">
+    <rect width="540" height="360" rx="20" fill="#F8FAF7"/>
+    <!-- Kartu Utama Dashboard Ilustrasi -->
+    <rect x="36" y="32" width="468" height="296" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+    <rect x="36" y="32" width="118" height="296" rx="14" fill="#065F46"/>
+    <rect x="140" y="32" width="14" height="296" fill="#065F46"/>
+    <!-- Kapsul Logo di Sidebar -->
+    <rect x="50" y="50" width="90" height="30" rx="8" fill="#FFFFFF"/>
+    <circle cx="65" cy="65" r="8" fill="#047857"/>
+    <rect x="78" y="61" width="50" height="8" rx="4" fill="#065F46"/>
+    <!-- Menu Sidebar -->
+    <rect x="50" y="98" width="90" height="22" rx="6" fill="#10B981"/>
+    <rect x="50" y="130" width="80" height="14" rx="4" fill="#047857"/>
+    <rect x="50" y="154" width="84" height="14" rx="4" fill="#047857"/>
+    <rect x="50" y="178" width="72" height="14" rx="4" fill="#047857"/>
+    <!-- Stat Cards -->
+    <rect x="174" y="52" width="96" height="68" rx="10" fill="#F8FAF7" stroke="#E2E8F0"/>
+    <rect x="186" y="64" width="24" height="24" rx="6" fill="#D1FAE5"/>
+    <rect x="186" y="96" width="56" height="12" rx="4" fill="#047857"/>
+
+    <rect x="282" y="52" width="96" height="68" rx="10" fill="#F8FAF7" stroke="#E2E8F0"/>
+    <rect x="294" y="64" width="24" height="24" rx="6" fill="#DCFCE7"/>
+    <rect x="294" y="96" width="56" height="12" rx="4" fill="#16A34A"/>
+
+    <rect x="390" y="52" width="94" height="68" rx="10" fill="#F8FAF7" stroke="#E2E8F0"/>
+    <rect x="402" y="64" width="24" height="24" rx="6" fill="#FEF3C7"/>
+    <rect x="402" y="96" width="52" height="12" rx="4" fill="#F59E0B"/>
+
+    <!-- Panel QR & Poin -->
+    <rect x="174" y="136" width="150" height="168" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <rect x="214" y="156" width="70" height="70" rx="8" fill="#D1FAE5" stroke="#047857" stroke-width="2"/>
+    <rect x="226" y="168" width="18" height="18" rx="2" fill="#065F46"/>
+    <rect x="254" y="168" width="18" height="18" rx="2" fill="#065F46"/>
+    <rect x="226" y="196" width="18" height="18" rx="2" fill="#065F46"/>
+    <rect x="254" y="196" width="18" height="18" rx="2" fill="#10B981"/>
+    <rect x="196" y="242" width="106" height="12" rx="4" fill="#1E293B"/>
+    <rect x="210" y="262" width="78" height="22" rx="6" fill="#047857"/>
+
+    <!-- Panel Leaderboard & Badge -->
+    <rect x="336" y="136" width="148" height="168" rx="12" fill="#FFFFFF" stroke="#E2E8F0"/>
+    <circle cx="364" cy="170" r="14" fill="#D1FAE5"/>
+    <path d="M359 170L363 174L370 166" stroke="#047857" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="386" y="162" width="78" height="8" rx="4" fill="#1E293B"/>
+    <rect x="386" y="175" width="50" height="6" rx="3" fill="#10B981"/>
+
+    <circle cx="364" cy="216" r="14" fill="#FEF3C7"/>
+    <rect x="386" y="208" width="72" height="8" rx="4" fill="#1E293B"/>
+    <rect x="386" y="221" width="44" height="6" rx="3" fill="#F59E0B"/>
+
+    <circle cx="364" cy="262" r="14" fill="#DBEAFE"/>
+    <rect x="386" y="254" width="66" height="8" rx="4" fill="#1E293B"/>
+    <rect x="386" y="267" width="48" height="6" rx="3" fill="#2563EB"/>
+</svg>

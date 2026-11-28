@@ -1,0 +1,132 @@
+// ===== Layout Guest (Login/Lupa/Reset) & Halaman Landing Publik =====
+
+// Layout Guest
+.pk-guest-body {
+    min-height: 100vh;
+    background-color: $pk-bg;
+    background-image: radial-gradient(circle at 15% 15%, rgba(209, 250, 229, 0.7) 0%, transparent 45%),
+                      radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.12) 0%, transparent 45%);
+    display: flex;
+    align-items: center;
+    padding: 2rem 0;
+}
+
+.pk-guest-card {
+    background-color: $pk-surface;
+    border: 1px solid $pk-border;
+    border-radius: $border-radius-lg;
+    box-shadow: $box-shadow-lg;
+}
+
+// Navbar Publik
+.pk-public-navbar {
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid $pk-border;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+
+    .nav-link {
+        color: $pk-body;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        min-height: $pk-touch-target;
+        display: inline-flex;
+        align-items: center;
+
+        &:hover,
+        &:focus-visible {
+            color: $pk-primary;
+        }
+    }
+}
+
+// Hero Section Landing
+.pk-hero-section {
+    padding: 4rem 0 4.5rem;
+    background-color: $pk-surface;
+    border-bottom: 1px solid $pk-border;
+
+    @media (min-width: 992px) {
+        padding: 5.5rem 0 6rem;
+    }
+}
+
+.pk-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: $pk-light-green;
+    color: $pk-primary-dark;
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    margin-bottom: 1.25rem;
+}
+
+.pk-hero-illustration-box {
+    background-color: $pk-bg;
+    border: 1px solid $pk-border;
+    border-radius: $border-radius-lg;
+    padding: 1.75rem;
+    box-shadow: $box-shadow;
+}
+
+// Kartu Fitur & Langkah Cara Kerja
+.pk-feature-card {
+    background-color: $pk-surface;
+    border: 1px solid $pk-border;
+    border-radius: $border-radius-lg;
+    padding: 1.5rem;
+    height: 100%;
+    box-shadow: $box-shadow-sm;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        border-color: $pk-accent;
+        box-shadow: $box-shadow;
+    }
+
+    .pk-feature-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: $border-radius;
+        background-color: $pk-light-green;
+        color: $pk-primary-dark;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: 1rem;
+    }
+}
+
+.pk-step-card {
+    background-color: $pk-surface;
+    border: 1px solid $pk-border;
+    border-radius: $border-radius-lg;
+    padding: 1.25rem;
+    height: 100%;
+    position: relative;
+
+    .pk-step-number {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background-color: $pk-primary;
+        color: #FFFFFF;
+        font-weight: 700;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+    }
+}
+
+.pk-public-footer {
+    background-color: $pk-surface;
+    border-top: 1px solid $pk-border;
+    padding: 2.5rem 0;
+}

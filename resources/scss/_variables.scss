@@ -1,0 +1,58 @@
+// ===== Palet Warna & Variabel Tema POIN KADER =====
+$pk-primary:        #047857;
+$pk-primary-dark:   #065F46;
+$pk-accent:         #10B981;
+$pk-light-green:    #D1FAE5;
+$pk-bg:             #F8FAF7;
+$pk-surface:        #FFFFFF;
+$pk-heading:        #1E293B;
+$pk-body:           #475569;
+$pk-secondary-text: #64748B;
+$pk-border:         #E2E8F0;
+
+$primary:   $pk-primary;
+$secondary: $pk-secondary-text;
+$success:   #16A34A;
+$info:      #2563EB;
+$warning:   #F59E0B;
+$danger:    #DC2626;
+$light:     #F1F5F9;
+$dark:      $pk-heading;
+
+$body-bg:        $pk-bg;
+$body-color:     $pk-body;
+$headings-color: $pk-heading;
+$text-muted:     $pk-secondary-text;
+$border-color:   $pk-border;
+
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$headings-font-weight:   700;
+
+$border-radius:    0.625rem; // 10px
+$border-radius-sm: 0.5rem;   // 8px
+$border-radius-lg: 0.875rem; // 14px
+
+$box-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+$box-shadow:    0 4px 14px rgba(15, 23, 42, 0.06);
+$box-shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
+
+$input-focus-border-color: $pk-primary;
+$input-focus-box-shadow:   0 0 0 0.2rem rgba(4, 120, 87, 0.18);
+$focus-ring-color:         rgba(4, 120, 87, 0.22);
+
+$pk-sidebar-width: 268px;
+$pk-topbar-height: 64px;
+$pk-touch-target:  44px;
+
+:root {
+    --pk-primary: #{$pk-primary};
+    --pk-primary-dark: #{$pk-primary-dark};
+    --pk-accent: #{$pk-accent};
+    --pk-light-green: #{$pk-light-green};
+    --pk-bg: #{$pk-bg};
+    --pk-surface: #{$pk-surface};
+    --pk-heading: #{$pk-heading};
+    --pk-body: #{$pk-body};
+    --pk-secondary-text: #{$pk-secondary-text};
+    --pk-border: #{$pk-border};
+}

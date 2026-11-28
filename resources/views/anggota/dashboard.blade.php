@@ -1,33 +1,139 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard Anggota — {{ config('app.name') }}</title>
-    @vite(['resources/scss/app.scss', 'resources/js/app.js'])
-</head>
-<body>
-    <div class="container py-5">
-        <div class="card mx-auto" style="max-width: 600px;">
-            <div class="card-body p-4">
-                <div class="d-flex align-items-center justify-content-between mb-3">
-                    <span class="badge bg-secondary">{{ auth()->user()->role->label() }}</span>
-                    <span class="text-muted small">{{ config('app.name') }}</span>
-                </div>
-                <h1 class="h4 fw-bold mb-2">Selamat datang, {{ auth()->user()->name }}</h1>
-                <p class="text-muted mb-4">
-                    Username: <strong>{{ auth()->user()->username }}</strong> |
-                    Peran: <strong>{{ auth()->user()->role->label() }}</strong>
-                </p>
+@extends('layouts.app')
 
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button type="submit" class="btn btn-outline-danger" data-loading-text="Keluar...">
-                        <i class="bi bi-box-arrow-right me-1"></i> Keluar
-                    </button>
-                </form>
+@section('title', 'Dashboard Anggota')
+@section('topbar_title', 'Dashboard Anggota')
+
+@section('content')
+    {{-- Kartu Sapaan & Ringkasan Kader --}}
+    <div class="card pk-card border-0 mb-4" style="background: linear-gradient(135deg, #065F46 0%, #047857 100%); color: #FFFFFF;">
+        <div class="card-body p-4">
+            <div class="row align-items-center gy-3">
+                <div class="col-12 col-md-8">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        @if ($member?->organization)
+                            <span class="badge bg-white text-dark fw-bold px-3 py-1">
+                                {{ $member->organization->label() }}
+                            </span>
+                            <span class="small" style="color: #D1FAE5;">
+                                {{ $member->organization->fullName() }}
+                            </span>
+                        @else
+                            <span class="badge bg-warning text-dark fw-semibold px-3 py-1">
+                                Profil Keanggotaan Belum Terhubung
+                            </span>
+                        @endif
+                    </div>
+
+                    <h1 class="h4 fw-bold text-white mb-1">
+                        Assalamu'alaikum, {{ $user->name }}!
+                    </h1>
+                    <p class="small mb-0" style="color: #ECFDF5;">
+                        @if ($member?->nia)
+                            NIA: <strong>{{ $member->nia }}</strong> &bull;
+                        @endif
+                        Tetap semangat mengikuti kegiatan dan berkhidmat di Ranting Nglarangan.
+                    </p>
+                </div>
+
+                <div class="col-12 col-md-4 text-md-end">
+                    <div class="d-inline-block text-start text-md-end p-3 rounded-3" style="background-color: rgba(255, 255, 255, 0.12);">
+                        <div class="small" style="color: #D1FAE5;">Total Poin Saya</div>
+                        <div class="display-6 fw-bold text-white lh-1 my-1">
+                            {{ number_format($totalPoints, 0, ',', '.') }}
+                        </div>
+                        <div class="small" style="color: #D1FAE5;">Poin Keaktifan</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</body>
-</html>
+
+    <div class="row g-4">
+        {{-- Kegiatan Mendatang --}}
+        <div class="col-12 col-lg-6">
+            <x-card title="Kegiatan Mendatang" subtitle="Jadwal kegiatan untuk diikuti" icon="bi-calendar-event" class="h-100">
+                @if ($upcomingActivities->isEmpty())
+                    <x-empty-state
+                        icon="bi-calendar2-x"
+                        title="Belum Ada Kegiatan Mendatang"
+                        message="Saat ini belum ada jadwal kegiatan baru yang dipublikasikan." />
+                @else
+                    <div class="d-flex flex-column gap-2">
+                        @foreach ($upcomingActivities as $activity)
+                            <div class="pk-mobile-stack-item mb-0">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                    <div class="fw-semibold text-dark">{{ $activity->title }}</div>
+                                    @if ($activity->status)
+                                        <x-status-badge :status="$activity->status" />
+                                    @endif
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>{{ $activity->activity_date?->format('d/m/Y') }}
+                                    @if ($activity->location)
+                                        &bull; <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ $activity->location }}
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </x-card>
+        </div>
+
+        {{-- Riwayat Presensi Terbaru --}}
+        <div class="col-12 col-lg-6">
+            <x-card title="Presensi Terbaru Saya" subtitle="Status verifikasi kehadiran kegiatan" icon="bi-clock-history" class="h-100">
+                @if ($recentAttendances->isEmpty())
+                    <x-empty-state
+                        icon="bi-qr-code-scan"
+                        title="Belum Ada Riwayat Presensi"
+                        message="Riwayat kehadiran Anda pada kegiatan ranting akan ditampilkan di sini." />
+                @else
+                    <div class="d-flex flex-column gap-2">
+                        @foreach ($recentAttendances as $attendance)
+                            <div class="pk-mobile-stack-item mb-0 d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold text-dark small">{{ $attendance->activity?->title ?? 'Kegiatan' }}</div>
+                                    <div class="text-muted" style="font-size: 0.78rem;">
+                                        {{ $attendance->scanned_at?->format('d/m/Y H:i') }}
+                                    </div>
+                                </div>
+                                @if ($attendance->status)
+                                    <x-status-badge :status="$attendance->status" />
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </x-card>
+        </div>
+
+        {{-- Badge & Penghargaan Saya --}}
+        <div class="col-12">
+            <x-card title="Badge & Penghargaan Saya" subtitle="Apresiasi pencapaian keaktifan kader" icon="bi-award">
+                @if ($badges->isEmpty())
+                    <x-empty-state
+                        icon="bi-award"
+                        title="Belum Ada Badge Diperoleh"
+                        message="Ikuti kegiatan secara rutin dan kumpulkan poin untuk meraih badge apresiasi kader." />
+                @else
+                    <div class="row g-3">
+                        @foreach ($badges as $badge)
+                            <div class="col-12 col-sm-6 col-md-4">
+                                <div class="pk-mobile-stack-item mb-0 d-flex align-items-center gap-3">
+                                    <div class="pk-badge pk-badge-primary p-3 rounded-3 fs-4" aria-hidden="true">
+                                        <i class="bi {{ $badge->icon ?: 'bi-award-fill' }}"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark small">{{ $badge->name }}</div>
+                                        <div class="text-muted" style="font-size: 0.78rem;">{{ $badge->description }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </x-card>
+        </div>
+    </div>
+@endsection

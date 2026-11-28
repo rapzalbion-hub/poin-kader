@@ -1,0 +1,260 @@
+// ===== Komponen Reusable POIN KADER =====
+
+// Target sentuh minimum 44px untuk tombol interaktif
+.btn {
+    min-height: $pk-touch-target;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-weight: 500;
+
+    &.btn-sm {
+        min-height: 38px;
+    }
+}
+
+.btn-primary {
+    --bs-btn-bg: #{$pk-primary};
+    --bs-btn-border-color: #{$pk-primary};
+    --bs-btn-hover-bg: #{$pk-primary-dark};
+    --bs-btn-hover-border-color: #{$pk-primary-dark};
+    --bs-btn-active-bg: #{$pk-primary-dark};
+    --bs-btn-active-border-color: #{$pk-primary-dark};
+    --bs-btn-disabled-bg: #{$pk-primary};
+    --bs-btn-disabled-border-color: #{$pk-primary};
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #{$pk-primary};
+    --bs-btn-border-color: #{$pk-primary};
+    --bs-btn-hover-bg: #{$pk-primary};
+    --bs-btn-hover-border-color: #{$pk-primary};
+    --bs-btn-active-bg: #{$pk-primary-dark};
+    --bs-btn-active-border-color: #{$pk-primary-dark};
+}
+
+.form-control,
+.form-select {
+    min-height: $pk-touch-target;
+}
+
+// Kartu Standar
+.card,
+.pk-card {
+    background-color: $pk-surface;
+    border: 1px solid $pk-border;
+    border-radius: $border-radius-lg;
+    box-shadow: $box-shadow;
+}
+
+.pk-card-header {
+    padding: 1rem 1.25rem;
+    background-color: transparent;
+    border-bottom: 1px solid $pk-border;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+// Stat Card Dashboard
+.pk-stat-card {
+    background-color: $pk-surface;
+    border: 1px solid $pk-border;
+    border-radius: $border-radius-lg;
+    box-shadow: $box-shadow;
+    padding: 1.25rem;
+    height: 100%;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    .pk-stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: $border-radius;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        flex-shrink: 0;
+    }
+
+    .pk-stat-icon-primary {
+        background-color: $pk-light-green;
+        color: $pk-primary-dark;
+    }
+
+    .pk-stat-icon-success {
+        background-color: #DCFCE7;
+        color: #15803D;
+    }
+
+    .pk-stat-icon-warning {
+        background-color: #FEF3C7;
+        color: #B45309;
+    }
+
+    .pk-stat-icon-info {
+        background-color: #DBEAFE;
+        color: #1D4ED8;
+    }
+
+    .pk-stat-icon-danger {
+        background-color: #FEE2E2;
+        color: #B91C1C;
+    }
+
+    .pk-stat-value {
+        font-size: 1.65rem;
+        font-weight: 700;
+        color: $pk-heading;
+        line-height: 1.2;
+    }
+
+    .pk-stat-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: $pk-secondary-text;
+        margin-bottom: 0.2rem;
+    }
+
+    .pk-stat-desc {
+        font-size: 0.78rem;
+        color: $pk-secondary-text;
+        margin-top: 0.25rem;
+    }
+}
+
+// Empty State
+.pk-empty-state {
+    text-align: center;
+    padding: 2.25rem 1.25rem;
+
+    .pk-empty-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background-color: $pk-light-green;
+        color: $pk-primary;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 0.875rem;
+    }
+
+    .pk-empty-title {
+        font-weight: 600;
+        font-size: 1rem;
+        color: $pk-heading;
+        margin-bottom: 0.35rem;
+    }
+
+    .pk-empty-text {
+        font-size: 0.875rem;
+        color: $pk-secondary-text;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+}
+
+// Badge Status Lembut
+.pk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35em 0.75em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.pk-badge-primary {
+    background-color: $pk-light-green;
+    color: $pk-primary-dark;
+}
+
+.pk-badge-success {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+.pk-badge-warning {
+    background-color: #FEF3C7;
+    color: #B45309;
+}
+
+.pk-badge-danger {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+.pk-badge-info {
+    background-color: #DBEAFE;
+    color: #1D4ED8;
+}
+
+.pk-badge-secondary {
+    background-color: #F1F5F9;
+    color: #475569;
+}
+
+// Avatar Inisial Topbar
+.pk-user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: $pk-light-green;
+    color: $pk-primary-dark;
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+// Pola Tabel & Kartu Mobile Bertumpuk
+.table {
+    --bs-table-color: #{$pk-body};
+    --bs-table-border-color: #{$pk-border};
+
+    thead th {
+        background-color: #F8FAFC;
+        color: $pk-secondary-text;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-weight: 600;
+        border-bottom-width: 1px;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
+    }
+
+    tbody td {
+        vertical-align: middle;
+        padding-top: 0.85rem;
+        padding-bottom: 0.85rem;
+    }
+}
+
+.pk-mobile-stack-item {
+    border: 1px solid $pk-border;
+    border-radius: $border-radius;
+    padding: 0.875rem 1rem;
+    background-color: $pk-surface;
+    margin-bottom: 0.75rem;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.pk-swatch {
+    width: 100%;
+    height: 56px;
+    border-radius: $border-radius;
+}

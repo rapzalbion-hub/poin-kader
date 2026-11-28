@@ -9,13 +9,81 @@ import * as bootstrap from 'bootstrap';
 window.bootstrap = bootstrap;
 
 /**
- * Mencegah double-click pada semua form submit dan menampilkan indikator loading.
- * Bisa dikecualikan pada form tertentu dengan menambahkan atribut data-no-loading.
- * Teks loading kustom bisa diatur melalui atribut data-loading-text="..." pada tombol submit.
+ * 1. Tampil / Sembunyikan Kata Sandi untuk komponen <x-password-input />
  */
+document.addEventListener('click', function (event) {
+    const toggleBtn = event.target.closest('[data-password-toggle]');
+    if (!toggleBtn) {
+        return;
+    }
+
+    const targetId = toggleBtn.getAttribute('data-password-toggle');
+    const passwordInput = targetId ? document.getElementById(targetId) : null;
+    if (!passwordInput) {
+        return;
+    }
+
+    const isPassword = passwordInput.getAttribute('type') === 'password';
+    passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+
+    const icon = toggleBtn.querySelector('i');
+    if (icon) {
+        icon.className = isPassword ? 'bi bi-eye-slash' : 'bi bi-eye';
+    }
+});
+
+/**
+ * 2. Modal Konfirmasi Global (<x-confirm-modal />) untuk form atau tombol dengan data-confirm="..."
+ *    Pesan dipasang dengan textContent (bukan innerHTML) demi keamanan XSS.
+ */
+let confirmedForm = null;
+let confirmedSubmitter = null;
+
 document.addEventListener('submit', function (event) {
     const form = event.target;
-    if (!(form instanceof HTMLFormElement) || form.hasAttribute('data-no-loading')) {
+    if (!(form instanceof HTMLFormElement)) {
+        return;
+    }
+
+    const submitter = event.submitter instanceof HTMLElement ? event.submitter : null;
+    const confirmMessage = submitter?.getAttribute('data-confirm') || form.getAttribute('data-confirm');
+
+    if (confirmMessage && form.dataset.confirmed !== 'true') {
+        const modalEl = document.getElementById('pkConfirmModal');
+        const messageEl = document.getElementById('pkConfirmModalMessage');
+        const titleEl = document.getElementById('pkConfirmModalTitle');
+
+        if (modalEl && messageEl) {
+            event.preventDefault();
+            confirmedForm = form;
+            confirmedSubmitter = submitter;
+
+            const customTitle = submitter?.getAttribute('data-confirm-title')
+                || form.getAttribute('data-confirm-title')
+                || 'Konfirmasi Tindakan';
+
+            if (titleEl) {
+                titleEl.textContent = customTitle;
+            }
+            messageEl.textContent = confirmMessage;
+
+            const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modalInstance.show();
+            return;
+        }
+    }
+
+    delete form.dataset.confirmed;
+
+    /**
+     * 3. Anti Double-Submit & Indikator Loading pada Event Submit
+     *    Nonaktif jika validasi HTML5 gagal (checkValidity() === false) atau form memiliki data-no-loading.
+     */
+    if (form.hasAttribute('data-no-loading')) {
+        return;
+    }
+
+    if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
         return;
     }
 
@@ -24,37 +92,87 @@ document.addEventListener('submit', function (event) {
         return;
     }
 
-    const submitter = event.submitter instanceof HTMLElement
-        ? event.submitter
-        : form.querySelector('button[type="submit"], input[type="submit"]');
+    const activeSubmitter = submitter
+        || form.querySelector('button[type="submit"], input[type="submit"]');
 
-    if (!submitter) {
+    if (!activeSubmitter) {
         return;
     }
 
     form.dataset.submitting = 'true';
 
-    // Jika tombol memiliki name/value, salin ke hidden input sebelum di-disable agar tetap terkirim
-    if (submitter.getAttribute('name')) {
+    if (activeSubmitter.getAttribute('name')) {
         const hiddenInput = document.createElement('input');
         hiddenInput.type = 'hidden';
-        hiddenInput.name = submitter.getAttribute('name');
-        hiddenInput.value = submitter.getAttribute('value') ?? '';
+        hiddenInput.name = activeSubmitter.getAttribute('name');
+        hiddenInput.value = activeSubmitter.getAttribute('value') ?? '';
         form.appendChild(hiddenInput);
     }
 
-    const loadingText = submitter.getAttribute('data-loading-text') || 'Memproses...';
+    const loadingText = activeSubmitter.getAttribute('data-loading-text') || 'Memproses...';
 
-    if (submitter instanceof HTMLButtonElement) {
-        submitter.dataset.originalHtml = submitter.innerHTML;
-        submitter.disabled = true;
-        submitter.setAttribute('aria-busy', 'true');
-        submitter.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span><span>${loadingText}</span>`;
-    } else if (submitter instanceof HTMLInputElement) {
-        submitter.dataset.originalValue = submitter.value;
-        submitter.disabled = true;
-        submitter.value = loadingText;
+    if (activeSubmitter instanceof HTMLButtonElement) {
+        activeSubmitter.dataset.originalHtml = activeSubmitter.innerHTML;
+        activeSubmitter.disabled = true;
+        activeSubmitter.setAttribute('aria-busy', 'true');
+
+        const spinner = document.createElement('span');
+        spinner.className = 'spinner-border spinner-border-sm me-2';
+        spinner.setAttribute('role', 'status');
+        spinner.setAttribute('aria-hidden', 'true');
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = loadingText;
+
+        activeSubmitter.innerHTML = '';
+        activeSubmitter.appendChild(spinner);
+        activeSubmitter.appendChild(textSpan);
+    } else if (activeSubmitter instanceof HTMLInputElement) {
+        activeSubmitter.dataset.originalValue = activeSubmitter.value;
+        activeSubmitter.disabled = true;
+        activeSubmitter.value = loadingText;
     }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const confirmProceedBtn = document.getElementById('pkConfirmModalProceedBtn');
+    if (confirmProceedBtn) {
+        confirmProceedBtn.addEventListener('click', function () {
+            if (!confirmedForm) {
+                return;
+            }
+
+            const modalEl = document.getElementById('pkConfirmModal');
+            if (modalEl) {
+                const instance = bootstrap.Modal.getInstance(modalEl);
+                instance?.hide();
+            }
+
+            const targetForm = confirmedForm;
+            const targetSubmitter = confirmedSubmitter;
+            confirmedForm = null;
+            confirmedSubmitter = null;
+
+            targetForm.dataset.confirmed = 'true';
+            if (typeof targetForm.requestSubmit === 'function') {
+                targetForm.requestSubmit(targetSubmitter || undefined);
+            } else {
+                targetForm.submit();
+            }
+        });
+    }
+
+    /**
+     * 4. Auto-dismiss HANYA untuk alert sukses ([data-auto-dismiss="true"])
+     */
+    document.querySelectorAll('.alert[data-auto-dismiss="true"]').forEach(function (alertEl) {
+        setTimeout(function () {
+            if (document.body.contains(alertEl)) {
+                const bsAlert = bootstrap.Alert.getOrCreateInstance(alertEl);
+                bsAlert.close();
+            }
+        }, 5000);
+    });
 });
 
 // Pulihkan tombol jika halaman dikembalikan dari bfcache (tombol Back browser)

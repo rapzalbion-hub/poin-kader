@@ -9,8 +9,14 @@ use App\Http\Controllers\Pengurus\DashboardController as PengurusDashboardContro
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    return view('landing');
 })->name('home');
+
+if (app()->environment('local')) {
+    Route::get('/dev/komponen', function () {
+        return view('dev.components');
+    })->name('dev.components');
+}
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');

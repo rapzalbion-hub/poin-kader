@@ -1,0 +1,221 @@
+// ===== Layout Dashboard (Sidebar, Topbar, Konten, Bottom Nav) =====
+
+.pk-app-wrapper {
+    display: flex;
+    min-height: 100vh;
+    background-color: $pk-bg;
+}
+
+// Sidebar Desktop & Drawer Mobile
+.pk-sidebar {
+    width: $pk-sidebar-width;
+    background-color: $pk-primary-dark;
+    color: #ECFDF5;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.pk-sidebar-desktop {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    overflow-y: auto;
+}
+
+.pk-sidebar-offcanvas {
+    background-color: $pk-primary-dark;
+    color: #ECFDF5;
+    width: $pk-sidebar-width !important;
+}
+
+// Kapsul putih untuk logo resmi di sidebar hijau gelap
+.pk-sidebar-brand {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.pk-logo-capsule {
+    background-color: $pk-surface;
+    border-radius: $border-radius-lg;
+    padding: 0.625rem 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    text-decoration: none;
+
+    img {
+        height: 40px;
+        width: auto;
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .pk-logo-text {
+        line-height: 1.2;
+
+        .pk-logo-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: $pk-primary-dark;
+            display: block;
+        }
+
+        .pk-logo-subtitle {
+            font-size: 0.72rem;
+            color: $pk-secondary-text;
+            display: block;
+        }
+    }
+}
+
+// Navigasi Sidebar
+.pk-sidebar-nav {
+    padding: 1rem 0.875rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.pk-sidebar-section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: rgba(209, 250, 229, 0.65);
+    font-weight: 600;
+    padding: 0.5rem 0.75rem 0.25rem;
+}
+
+.pk-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: $pk-touch-target;
+    padding: 0.625rem 0.875rem;
+    border-radius: $border-radius;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.925rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    i {
+        font-size: 1.15rem;
+        width: 1.35rem;
+        text-align: center;
+        color: rgba(209, 250, 229, 0.85);
+    }
+
+    &:hover,
+    &:focus-visible {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #FFFFFF;
+
+        i {
+            color: #FFFFFF;
+        }
+    }
+
+    &.active {
+        background-color: $pk-accent;
+        color: #052E16;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+
+        i {
+            color: #052E16;
+        }
+    }
+}
+
+.pk-sidebar-footer {
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.78rem;
+    color: rgba(209, 250, 229, 0.7);
+}
+
+// Area Utama (Topbar + Main Content)
+.pk-main-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    @media (min-width: 992px) {
+        margin-left: $pk-sidebar-width;
+    }
+}
+
+.pk-topbar {
+    height: $pk-topbar-height;
+    background-color: $pk-surface;
+    border-bottom: 1px solid $pk-border;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    padding: 0 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pk-content {
+    flex: 1;
+    padding: 1.5rem 1.25rem 2.5rem;
+
+    @media (min-width: 768px) {
+        padding: 1.75rem 2rem 3rem;
+    }
+}
+
+.pk-content-with-bottom-nav {
+    @media (max-width: 991.98px) {
+        padding-bottom: 5.25rem;
+    }
+}
+
+// Bottom Navigation Mobile untuk Anggota
+.pk-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1025;
+    background-color: $pk-surface;
+    border-top: 1px solid $pk-border;
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+    display: flex;
+    justify-content: space-around;
+    padding: 0.25rem 0.5rem;
+
+    .pk-bottom-nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 0.25rem 0.35rem;
+        color: $pk-secondary-text;
+        text-decoration: none;
+        font-size: 0.75rem;
+        font-weight: 500;
+        border-radius: $border-radius-sm;
+
+        i {
+            font-size: 1.2rem;
+            line-height: 1.1;
+            margin-bottom: 0.1rem;
+        }
+
+        &.active {
+            color: $pk-primary;
+            font-weight: 600;
+        }
+    }
+}
