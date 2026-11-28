@@ -33,6 +33,66 @@ document.addEventListener('click', function (event) {
 });
 
 /**
+ * 1b. Generator Kata Sandi Acak ([data-generate-password])
+ *     Menghasilkan password 12 karakter (huruf besar, huruf kecil, angka),
+ *     mengisi input password + konfirmasi, dan mengubah tipe input ke 'text' agar bisa disalin.
+ */
+document.addEventListener('click', function (event) {
+    const genBtn = event.target.closest('[data-generate-password]');
+    if (!genBtn) {
+        return;
+    }
+
+    const pwdId = genBtn.getAttribute('data-generate-password');
+    const confirmId = genBtn.getAttribute('data-generate-password-confirm');
+    const pwdInput = pwdId ? document.getElementById(pwdId) : null;
+    const confirmInput = confirmId ? document.getElementById(confirmId) : null;
+
+    if (!pwdInput) {
+        return;
+    }
+
+    const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const lower = 'abcdefghijkmnopqrstuvwxyz';
+    const digits = '23456789';
+    const all = upper + lower + digits;
+
+    const chars = [
+        upper[Math.floor(Math.random() * upper.length)],
+        lower[Math.floor(Math.random() * lower.length)],
+        digits[Math.floor(Math.random() * digits.length)],
+    ];
+
+    for (let i = chars.length; i < 12; i++) {
+        chars.push(all[Math.floor(Math.random() * all.length)]);
+    }
+
+    // Shuffle array
+    for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+
+    const generated = chars.join('');
+    pwdInput.value = generated;
+    pwdInput.setAttribute('type', 'text');
+
+    const pwdToggleIcon = document.querySelector(`[data-password-toggle="${pwdId}"] i`);
+    if (pwdToggleIcon) {
+        pwdToggleIcon.className = 'bi bi-eye-slash';
+    }
+
+    if (confirmInput) {
+        confirmInput.value = generated;
+        confirmInput.setAttribute('type', 'text');
+        const confirmToggleIcon = document.querySelector(`[data-password-toggle="${confirmId}"] i`);
+        if (confirmToggleIcon) {
+            confirmToggleIcon.className = 'bi bi-eye-slash';
+        }
+    }
+});
+
+/**
  * 2. Modal Konfirmasi Global (<x-confirm-modal />) untuk form atau tombol dengan data-confirm="..."
  *    Pesan dipasang dengan textContent (bukan innerHTML) demi keamanan XSS.
  */
@@ -172,6 +232,44 @@ document.addEventListener('DOMContentLoaded', function () {
                 bsAlert.close();
             }
         }, 5000);
+    });
+
+    /**
+     * 5. Petunjuk non-blokir jika kombinasi Jenis Kelamin dan Organisasi tidak lazim
+     *    (L dengan IPPNU atau P dengan IPNU)
+     */
+    document.querySelectorAll('[data-org-gender-watch]').forEach(function (container) {
+        const orgSelect = container.querySelector('[data-org-select]');
+        const genderSelect = container.querySelector('[data-gender-select]');
+        const warningBox = container.querySelector('[data-org-gender-warning]');
+        const warningText = container.querySelector('[data-org-gender-warning-text]');
+
+        if (!orgSelect || !genderSelect || !warningBox) {
+            return;
+        }
+
+        function evaluateCombination() {
+            const org = orgSelect.value;
+            const gender = genderSelect.value;
+
+            if (gender === 'L' && org === 'IPPNU') {
+                if (warningText) {
+                    warningText.textContent = 'Catatan: Anda memilih jenis kelamin Laki-laki (L) dengan organisasi IPPNU (putri). Pastikan pilihan sudah sesuai sebelum menyimpan.';
+                }
+                warningBox.classList.remove('d-none');
+            } else if (gender === 'P' && org === 'IPNU') {
+                if (warningText) {
+                    warningText.textContent = 'Catatan: Anda memilih jenis kelamin Perempuan (P) dengan organisasi IPNU (putra). Pastikan pilihan sudah sesuai sebelum menyimpan.';
+                }
+                warningBox.classList.remove('d-none');
+            } else {
+                warningBox.classList.add('d-none');
+            }
+        }
+
+        orgSelect.addEventListener('change', evaluateCombination);
+        genderSelect.addEventListener('change', evaluateCombination);
+        evaluateCombination();
     });
 });
 

@@ -44,11 +44,39 @@ class AuditLogService
             'description' => $description,
             'auditable_type' => $auditableType,
             'auditable_id' => $auditableId,
-            'old_values' => $oldValues,
-            'new_values' => $newValues,
+            'old_values' => $oldValues !== null ? $this->scrubSensitiveKeys($oldValues) : null,
+            'new_values' => $newValues !== null ? $this->scrubSensitiveKeys($newValues) : null,
             'ip_address' => $request?->ip(),
             'user_agent' => $userAgent,
         ]);
+    }
+
+    /**
+     * Saring key rahasia secara rekursif agar tidak pernah tersimpan ke audit_logs.
+     */
+    private function scrubSensitiveKeys(array $values): array
+    {
+        $forbiddenKeys = [
+            'password',
+            'password_confirmation',
+            'current_password',
+            'new_password',
+            'remember_token',
+            'token',
+        ];
+
+        $cleaned = [];
+        foreach ($values as $key => $value) {
+            if (is_string($key) && in_array(strtolower($key), $forbiddenKeys, true)) {
+                continue;
+            }
+
+            $cleaned[$key] = is_array($value)
+                ? $this->scrubSensitiveKeys($value)
+                : $value;
+        }
+
+        return $cleaned;
     }
 
     public function recordLogin(User $user, Request $request): AuditLog
