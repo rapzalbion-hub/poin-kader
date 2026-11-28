@@ -35,9 +35,20 @@
                     <div class="col"><div class="pk-swatch" style="background:#D1FAE5"></div><small>Light</small></div>
                 </div>
 
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ujiModal">
-                    <i class="bi bi-box-arrow-in-right"></i> Uji tombol dan modal
-                </button>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#ujiModal">
+                        <i class="bi bi-box-arrow-in-right"></i> Uji tombol dan modal
+                    </button>
+                    @auth
+                        <a href="{{ \App\Services\AuthService::dashboardRouteForRole(auth()->user()->role) }}" class="btn btn-outline-primary">
+                            <i class="bi bi-speedometer2"></i> Ke Dashboard
+                        </a>
+                    @else
+                        <a href="{{ route('login') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-person-lock"></i> Masuk
+                        </a>
+                    @endauth
+                </div>
             </div>
         </div>
     </div>
