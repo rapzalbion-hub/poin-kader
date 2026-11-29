@@ -52,6 +52,13 @@
         {{-- Kegiatan Mendatang --}}
         <div class="col-12 col-lg-6">
             <x-card title="Kegiatan Mendatang" subtitle="Jadwal kegiatan untuk diikuti" icon="bi-calendar-event" class="h-100">
+                <x-slot:headerActions>
+                    <a href="{{ route('anggota.activities.index') }}" class="btn btn-light btn-sm">
+                        <span>Lihat Semua</span>
+                        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                    </a>
+                </x-slot:headerActions>
+
                 @if ($upcomingActivities->isEmpty())
                     <x-empty-state
                         icon="bi-calendar2-x"
@@ -62,7 +69,9 @@
                         @foreach ($upcomingActivities as $activity)
                             <div class="pk-mobile-stack-item mb-0">
                                 <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                    <div class="fw-semibold text-dark">{{ $activity->title }}</div>
+                                    <a href="{{ route('anggota.activities.show', $activity) }}" class="fw-semibold text-dark text-decoration-none">
+                                        {{ $activity->title }}
+                                    </a>
                                     @if ($activity->status)
                                         <x-status-badge :status="$activity->status" />
                                     @endif

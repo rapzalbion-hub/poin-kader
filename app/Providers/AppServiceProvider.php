@@ -3,8 +3,10 @@
 namespace App\Providers;
 
 use App\Enums\UserRole;
+use App\Models\Activity;
 use App\Models\Member;
 use App\Models\User;
+use App\Policies\ActivityPolicy;
 use App\Policies\MemberPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Pagination\Paginator;
@@ -27,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         // Policy
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Member::class, MemberPolicy::class);
+        Gate::policy(Activity::class, ActivityPolicy::class);
 
         // Gate dasar berdasarkan role
         Gate::define('admin', fn (User $user): bool => $user->isAdmin());
@@ -55,6 +58,38 @@ class AppServiceProvider extends ServiceProvider
             return User::query()
                 ->ofRole(UserRole::Anggota)
                 ->with('member')
+                ->findOrFail((int) $value);
+        });
+
+        // Route Binding {activity} untuk Admin & Pengurus (semua status yang tidak soft-deleted)
+        Route::bind('activity', function (string $value): Activity {
+            if (! ctype_digit($value)) {
+                abort(404);
+            }
+
+            return Activity::query()
+                ->with(['category', 'creator'])
+                ->findOrFail((int) $value);
+        });
+
+        // Scoped Route Binding {member_activity} khusus rute Anggota:
+        // Hanya kegiatan non-draft yang sasarannya mencakup organisasi anggota (atau GABUNGAN jika belum punya member).
+        Route::bind('member_activity', function (string $value): Activity {
+            if (! ctype_digit($value)) {
+                abort(404);
+            }
+
+            /** @var User|null $user */
+            $user = request()->user();
+            if ($user === null) {
+                abort(404);
+            }
+
+            $user->loadMissing('member');
+
+            return Activity::query()
+                ->visibleToMember($user->member?->organization)
+                ->with('category')
                 ->findOrFail((int) $value);
         });
     }

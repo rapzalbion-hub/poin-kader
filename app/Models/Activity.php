@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ActivityStatus;
+use App\Enums\AttendanceStatus;
 use App\Enums\Organization;
 use App\Enums\TargetOrganization;
 use Illuminate\Database\Eloquent\Builder;
@@ -16,7 +17,10 @@ class Activity extends Model
 {
     use HasFactory, SoftDeletes;
 
-    /** created_by diatur oleh service/controller, bukan dari input form. */
+    /**
+     * created_by dan status diatur eksplisit oleh ActivityService,
+     * bukan lewat mass assignment dari input form.
+     */
     protected $fillable = [
         'title',
         'activity_category_id',
@@ -29,7 +33,6 @@ class Activity extends Model
         'organizer',
         'target_organization',
         'quota',
-        'status',
     ];
 
     protected function casts(): array
@@ -67,10 +70,37 @@ class Activity extends Model
         return $this->hasMany(PointTransaction::class);
     }
 
-    /** Kegiatan yang sudah punya presensi atau poin tidak boleh dihapus sembarangan. */
+    /**
+     * Kegiatan dianggap sudah punya riwayat (untuk penguncian kolom kategori/tanggal/sasaran
+     * dan penghapusan) bila sudah memiliki presensi, transaksi poin, ATAU sesi QR.
+     */
     public function hasHistory(): bool
     {
-        return $this->attendances()->exists() || $this->pointTransactions()->exists();
+        return $this->attendances()->exists()
+            || $this->pointTransactions()->exists()
+            || $this->qrSessions()->exists();
+    }
+
+    /**
+     * Jumlah kursi kuota yang terpakai: presensi berstatus pending + approved
+     * (presensi berstatus rejected tidak memakan kursi).
+     */
+    public function seatsTaken(): int
+    {
+        return (int) $this->attendances()
+            ->whereIn('status', [
+                AttendanceStatus::Pending->value,
+                AttendanceStatus::Approved->value,
+            ])
+            ->count();
+    }
+
+    /**
+     * Kegiatan hanya boleh dihapus jika masih berstatus draft dan belum memiliki riwayat apa pun.
+     */
+    public function canBeDeleted(): bool
+    {
+        return $this->status === ActivityStatus::Draft && ! $this->hasHistory();
     }
 
     /** Kegiatan yang sasarannya mencakup organisasi tertentu (termasuk gabungan). */
@@ -80,6 +110,28 @@ class Activity extends Model
             $organization->value,
             TargetOrganization::Gabungan->value,
         ]);
+    }
+
+    /**
+     * Kegiatan yang terlihat oleh Anggota:
+     * - Hanya status published, ongoing, completed, atau cancelled (draft TIDAK PERNAH terlihat).
+     * - Sasaran mencakup organisasi anggota; jika anggota belum punya baris members ($organization === null),
+     *   hanya melihat kegiatan bersasaran GABUNGAN.
+     */
+    public function scopeVisibleToMember(Builder $query, ?Organization $organization): Builder
+    {
+        $query->whereIn('status', [
+            ActivityStatus::Published->value,
+            ActivityStatus::Ongoing->value,
+            ActivityStatus::Completed->value,
+            ActivityStatus::Cancelled->value,
+        ]);
+
+        if ($organization !== null) {
+            return $query->forOrganization($organization);
+        }
+
+        return $query->where('target_organization', TargetOrganization::Gabungan->value);
     }
 
     public function scopeUpcoming(Builder $query): Builder
