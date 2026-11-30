@@ -271,6 +271,225 @@ document.addEventListener('DOMContentLoaded', function () {
         genderSelect.addEventListener('change', evaluateCombination);
         evaluateCombination();
     });
+
+    /**
+     * 6. Modal Global Penolakan Presensi ([data-reject-modal-trigger])
+     *    Mengisi action form modal dari data-action-url dan MENGOSONGKAN textarea setiap modal dibuka.
+     */
+    document.addEventListener('click', function (event) {
+        const triggerBtn = event.target.closest('[data-reject-modal-trigger]');
+        if (!triggerBtn) {
+            return;
+        }
+
+        const modalEl = document.getElementById('pkRejectAttendanceModal');
+        const formEl = document.getElementById('pkRejectAttendanceForm');
+        const reasonInput = document.getElementById('pkRejectReasonInput');
+        const infoEl = document.getElementById('pkRejectAttendanceTargetInfo');
+
+        if (!modalEl || !formEl || !reasonInput) {
+            return;
+        }
+
+        const actionUrl = triggerBtn.getAttribute('data-action-url') || '';
+        const memberName = triggerBtn.getAttribute('data-member-name') || 'kader';
+        const activityTitle = triggerBtn.getAttribute('data-activity-title') || 'kegiatan';
+
+        formEl.setAttribute('action', actionUrl);
+        reasonInput.value = '';
+
+        if (infoEl) {
+            infoEl.textContent = `Tuliskan alasan penolakan presensi untuk ${memberName} pada kegiatan "${activityTitle}".`;
+        }
+
+        const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modalInstance.show();
+    });
+
+    /**
+     * 7. Hitung Mundur Sisa Waktu Sesi QR ([data-qr-countdown])
+     */
+    document.querySelectorAll('[data-qr-countdown]').forEach(function (countdownEl) {
+        let remaining = parseInt(countdownEl.getAttribute('data-qr-countdown') || '0', 10);
+        if (isNaN(remaining) || remaining < 0) {
+            remaining = 0;
+        }
+
+        function formatSeconds(sec) {
+            const hrs = Math.floor(sec / 3600);
+            const mins = Math.floor((sec % 3600) / 60);
+            const secs = sec % 60;
+            const mm = String(mins).padStart(2, '0');
+            const ss = String(secs).padStart(2, '0');
+            if (hrs > 0) {
+                return `${String(hrs).padStart(2, '0')}:${mm}:${ss}`;
+            }
+            return `${mm}:${ss}`;
+        }
+
+        function tick() {
+            countdownEl.textContent = formatSeconds(remaining);
+            if (remaining <= 0) {
+                countdownEl.classList.add('text-danger');
+                return;
+            }
+            remaining -= 1;
+            setTimeout(tick, 1000);
+        }
+
+        tick();
+    });
+
+    /**
+     * 8b. Auto-Submit pada Dropdown Filter di Form Pencarian/Filter (form[method="GET"])
+     *     Saat pengguna mengubah pilihan <select> di dalam form filter GET, form langsung
+     *     dikirim otomatis tanpa harus menekan tombol "Terapkan" terlebih dahulu.
+     */
+    document.addEventListener('change', function (event) {
+        const target = event.target;
+        if (!(target instanceof HTMLSelectElement)) {
+            return;
+        }
+
+        const form = target.closest('form');
+        if (!(form instanceof HTMLFormElement)) {
+            return;
+        }
+
+        const method = (form.getAttribute('method') || 'GET').toUpperCase();
+        if (method !== 'GET' || target.hasAttribute('data-no-autosubmit')) {
+            return;
+        }
+
+        if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+        } else {
+            form.submit();
+        }
+    });
+
+    /**
+     * 9. Pemindai Kamera QR Code (Dynamic import html5-qrcode HANYA bila #pkQrScannerContainer ada di halaman)
+     */
+    const scannerContainer = document.getElementById('pkQrScannerContainer');
+    if (scannerContainer) {
+        const readerEl = document.getElementById('pkQrReader');
+        const placeholderEl = document.getElementById('pkQrPlaceholder');
+        const startBtn = document.getElementById('pkStartCameraBtn');
+        const stopWrap = document.getElementById('pkStopCameraWrap');
+        const stopBtn = document.getElementById('pkStopCameraBtn');
+        const feedbackEl = document.getElementById('pkQrCameraFeedback');
+        const scanPageUrl = scannerContainer.getAttribute('data-scan-page-url') || window.location.pathname;
+
+        let html5QrCodeInstance = null;
+        let isScanning = false;
+
+        function showFeedback(message, isError = true) {
+            if (!feedbackEl) {
+                return;
+            }
+            feedbackEl.textContent = message;
+            feedbackEl.className = `alert ${isError ? 'alert-danger' : 'alert-info'} small mt-3 mb-0 text-start`;
+            feedbackEl.classList.remove('d-none');
+        }
+
+        function hideFeedback() {
+            if (feedbackEl) {
+                feedbackEl.classList.add('d-none');
+            }
+        }
+
+        async function stopScanner() {
+            if (html5QrCodeInstance && isScanning) {
+                try {
+                    await html5QrCodeInstance.stop();
+                    html5QrCodeInstance.clear();
+                } catch (_err) {
+                    // Abaikan error saat menghentikan stream kamera
+                }
+            }
+            isScanning = false;
+            readerEl?.classList.add('d-none');
+            stopWrap?.classList.add('d-none');
+            placeholderEl?.classList.remove('d-none');
+        }
+
+        function handleDecodedText(decodedText) {
+            let parsedUrl;
+            try {
+                parsedUrl = new URL(decodedText);
+            } catch (_e) {
+                showFeedback('QR Code tidak dikenali. Pastikan Anda memindai QR Code sesi presensi resmi POIN KADER.');
+                return;
+            }
+
+            if (parsedUrl.origin !== window.location.origin) {
+                showFeedback('QR Code berasal dari alamat situs yang berbeda dan ditolak demi keamanan.');
+                return;
+            }
+
+            const tokenParam = (parsedUrl.searchParams.get('t') || '').trim();
+            if (!/^[A-Za-z0-9_-]{43}$/.test(tokenParam)) {
+                showFeedback('Format token pada QR Code tidak valid.');
+                return;
+            }
+
+            hideFeedback();
+            stopScanner().finally(function () {
+                const targetUrl = new URL(scanPageUrl, window.location.origin);
+                targetUrl.searchParams.set('t', tokenParam);
+                window.location.href = targetUrl.toString();
+            });
+        }
+
+        if (startBtn) {
+            startBtn.addEventListener('click', async function () {
+                hideFeedback();
+                startBtn.disabled = true;
+
+                try {
+                    const { Html5Qrcode } = await import('html5-qrcode');
+                    if (!html5QrCodeInstance) {
+                        html5QrCodeInstance = new Html5Qrcode('pkQrReader');
+                    }
+
+                    placeholderEl?.classList.add('d-none');
+                    readerEl?.classList.remove('d-none');
+                    stopWrap?.classList.remove('d-none');
+
+                    await html5QrCodeInstance.start(
+                        { facingMode: 'environment' },
+                        { fps: 10, qrbox: { width: 230, height: 230 } },
+                        function (decodedText) {
+                            handleDecodedText(decodedText);
+                        },
+                        function () {
+                            // Frame tanpa QR diabaikan
+                        }
+                    );
+                    isScanning = true;
+                } catch (_err) {
+                    await stopScanner();
+                    showFeedback('Tidak dapat mengakses kamera perangkat (izin kamera ditolak atau kamera tidak tersedia). Silakan gunakan formulir Kode Presensi Manual di samping.');
+                } finally {
+                    startBtn.disabled = false;
+                }
+            });
+        }
+
+        if (stopBtn) {
+            stopBtn.addEventListener('click', function () {
+                stopScanner();
+            });
+        }
+
+        window.addEventListener('pagehide', function () {
+            stopScanner();
+        });
+        window.addEventListener('beforeunload', function () {
+            stopScanner();
+        });
+    }
 });
 
 // Pulihkan tombol jika halaman dikembalikan dari bfcache (tombol Back browser)

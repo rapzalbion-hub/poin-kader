@@ -11,7 +11,11 @@
         fn (array $item): bool => ! empty($item['route']) && Route::has($item['route'])
     ));
 
-    $rawBottomNav = $roleValue === 'anggota' ? config('menu.bottom_nav_anggota', []) : [];
+    $rawBottomNav = match ($roleValue) {
+        'anggota' => config('menu.bottom_nav_anggota', []),
+        'pengurus' => config('menu.bottom_nav_pengurus', []),
+        default => [],
+    };
     $bottomNav = array_values(array_filter(
         $rawBottomNav,
         fn (array $item): bool => ! empty($item['route']) && Route::has($item['route'])
@@ -176,15 +180,16 @@
         </div>
     </div>
 
-    {{-- Bottom Navigation Mobile Khusus Anggota --}}
+    {{-- Bottom Navigation Mobile Khusus Anggota & Pengurus --}}
     @if (! empty($bottomNav))
-        <nav class="pk-bottom-nav d-lg-none" aria-label="Navigasi bawah anggota">
+        <nav class="pk-bottom-nav d-lg-none" aria-label="Navigasi bawah">
             @foreach ($bottomNav as $navItem)
                 @php
                     $isActive = request()->routeIs($navItem['active'] ?? $navItem['route']);
+                    $isHighlight = ! empty($navItem['highlight']);
                 @endphp
                 <a href="{{ route($navItem['route']) }}"
-                   class="pk-bottom-nav-item {{ $isActive ? 'active' : '' }}"
+                   class="pk-bottom-nav-item {{ $isActive ? 'active' : '' }} {{ $isHighlight ? 'pk-bottom-nav-highlight' : '' }}"
                    @if ($isActive) aria-current="page" @endif>
                     <i class="bi {{ $navItem['icon'] }}" aria-hidden="true"></i>
                     <span>{{ $navItem['label'] }}</span>

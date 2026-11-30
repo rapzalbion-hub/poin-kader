@@ -39,6 +39,12 @@ return [
                 'active' => 'admin.activities.*',
             ],
             [
+                'label' => 'QR Presensi',
+                'icon' => 'bi-qr-code',
+                'route' => 'admin.qr-sessions.index',
+                'active' => 'admin.qr-sessions.*',
+            ],
+            [
                 'label' => 'Verifikasi Presensi',
                 'icon' => 'bi-patch-check-fill',
                 'route' => 'admin.attendances.index',
@@ -126,6 +132,18 @@ return [
                 'active' => 'pengurus.attendances.*',
             ],
             [
+                'label' => 'Scan QR',
+                'icon' => 'bi-qr-code-scan',
+                'route' => 'pengurus.scan.index',
+                'active' => 'pengurus.scan.*',
+            ],
+            [
+                'label' => 'Presensi Saya',
+                'icon' => 'bi-clock-history',
+                'route' => 'pengurus.my-attendances.index',
+                'active' => 'pengurus.my-attendances.*',
+            ],
+            [
                 'label' => 'Riwayat Poin',
                 'icon' => 'bi-coin',
                 'route' => 'pengurus.points.index',
@@ -211,7 +229,7 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Bottom Navigation Mobile (Khusus Anggota)
+    | Bottom Navigation Mobile (Anggota & Pengurus)
     |--------------------------------------------------------------------------
     */
 
@@ -229,16 +247,57 @@ return [
             'active' => 'anggota.activities.*',
         ],
         [
-            'label' => 'Poin',
-            'icon' => 'bi-coin',
-            'route' => 'anggota.points.index',
-            'active' => 'anggota.points.*',
+            'label' => 'Scan QR',
+            'icon' => 'bi-qr-code-scan',
+            'route' => 'anggota.scan.index',
+            'active' => 'anggota.scan.*',
+            'highlight' => true,
+        ],
+        [
+            'label' => 'Presensi',
+            'icon' => 'bi-clock-history',
+            'route' => 'anggota.attendances.index',
+            'active' => 'anggota.attendances.*',
         ],
         [
             'label' => 'Profil',
             'icon' => 'bi-person-circle',
             'route' => 'anggota.profile.show',
             'active' => 'anggota.profile.*',
+        ],
+    ],
+
+    'bottom_nav_pengurus' => [
+        [
+            'label' => 'Beranda',
+            'icon' => 'bi-house-door-fill',
+            'route' => 'pengurus.dashboard',
+            'active' => 'pengurus.dashboard',
+        ],
+        [
+            'label' => 'Sesi QR',
+            'icon' => 'bi-qr-code',
+            'route' => 'pengurus.qr-sessions.index',
+            'active' => 'pengurus.qr-sessions.*',
+        ],
+        [
+            'label' => 'Scan QR',
+            'icon' => 'bi-qr-code-scan',
+            'route' => 'pengurus.scan.index',
+            'active' => 'pengurus.scan.*',
+            'highlight' => true,
+        ],
+        [
+            'label' => 'Verifikasi',
+            'icon' => 'bi-patch-check-fill',
+            'route' => 'pengurus.attendances.index',
+            'active' => 'pengurus.attendances.*',
+        ],
+        [
+            'label' => 'Profil',
+            'icon' => 'bi-person-circle',
+            'route' => 'pengurus.profile.show',
+            'active' => 'pengurus.profile.*',
         ],
     ],
 

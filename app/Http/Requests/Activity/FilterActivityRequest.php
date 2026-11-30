@@ -21,7 +21,15 @@ class FilterActivityRequest extends FormRequest
         foreach (['q', 'category_id', 'status', 'target_organization', 'date_from', 'date_to'] as $field) {
             if ($this->has($field)) {
                 $val = trim((string) $this->input($field));
-                $merged[$field] = $val === '' ? null : $val;
+                if ($val === '') {
+                    $merged[$field] = null;
+                } elseif ($field === 'status') {
+                    $merged[$field] = strtolower($val);
+                } elseif ($field === 'target_organization') {
+                    $merged[$field] = strtoupper($val);
+                } else {
+                    $merged[$field] = $val;
+                }
             }
         }
 

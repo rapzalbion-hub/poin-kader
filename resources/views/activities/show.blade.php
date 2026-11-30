@@ -8,10 +8,17 @@
         use App\Enums\ActivityStatus;
 
         $dashboardRoute = str_starts_with($routePrefix, 'admin.') ? route('admin.dashboard') : route('pengurus.dashboard');
+        $qrRoutePrefix = str_starts_with($routePrefix, 'admin.') ? 'admin.qr-sessions' : 'pengurus.qr-sessions';
+        $attendanceRoutePrefix = str_starts_with($routePrefix, 'admin.') ? 'admin.attendances' : 'pengurus.attendances';
         $startTime = $activity->start_time ? substr((string) $activity->start_time, 0, 5) : '-';
         $endTime = $activity->end_time ? substr((string) $activity->end_time, 0, 5) : null;
         $allowedTransitions = $activity->status?->allowedTransitions() ?? [];
         $canDelete = $activity->status === ActivityStatus::Draft && ! $hasHistory;
+        $isToday = $activity->activity_date?->format('Y-m-d') === now()->toDateString();
+        $canOpenQrSession = $isToday
+            && in_array($activity->status, [ActivityStatus::Published, ActivityStatus::Ongoing], true)
+            && empty($openQrSession);
+        $counts = $attendanceCounts ?? ['pending' => 0, 'approved' => 0, 'rejected' => 0];
     @endphp
 
     <x-page-header
@@ -132,16 +139,55 @@
             </x-card>
         </div>
 
-        {{-- Kolom Kanan: Statistik Presensi & Perpindahan Status --}}
+        {{-- Kolom Kanan: Statistik Presensi, Sesi QR & Perpindahan Status --}}
         <div class="col-12 col-lg-4">
-            <div class="mb-4">
-                <x-stat-card
-                    icon="bi-people-fill"
-                    label="Jumlah Presensi"
-                    :value="number_format($attendancesCount, 0, ',', '.')"
-                    :description="$activity->quota !== null ? 'Kuota terpakai: ' . $seatsTaken . ' dari ' . $activity->quota : 'Total presensi tercatat pada kegiatan ini'"
-                    color="primary" />
-            </div>
+            <x-card title="Ringkasan Presensi Kegiatan" icon="bi-people-fill" class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                    <span class="text-muted small">Total Presensi Tercatat</span>
+                    <span class="h5 fw-bold mb-0">{{ number_format($attendancesCount, 0, ',', '.') }}</span>
+                </div>
+
+                <div class="row g-2 text-center mb-3">
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 border bg-light">
+                            <div class="small text-muted">Menunggu</div>
+                            <div class="fw-bold text-warning fs-5">{{ number_format($counts['pending'], 0, ',', '.') }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 border bg-light">
+                            <div class="small text-muted">Disetujui</div>
+                            <div class="fw-bold text-success fs-5">{{ number_format($counts['approved'], 0, ',', '.') }}</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 rounded-3 border bg-light">
+                            <div class="small text-muted">Ditolak</div>
+                            <div class="fw-bold text-danger fs-5">{{ number_format($counts['rejected'], 0, ',', '.') }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    @if (! empty($openQrSession))
+                        <a href="{{ route($qrRoutePrefix . '.show', $openQrSession) }}" class="btn btn-success">
+                            <i class="bi bi-qr-code" aria-hidden="true"></i>
+                            <span>Lihat Sesi QR Aktif</span>
+                        </a>
+                    @elseif ($canOpenQrSession)
+                        <a href="{{ route($qrRoutePrefix . '.index', ['activity_id' => $activity->id]) }}" class="btn btn-primary">
+                            <i class="bi bi-qr-code" aria-hidden="true"></i>
+                            <span>Buka Sesi Presensi</span>
+                        </a>
+                    @endif
+
+                    <a href="{{ route($attendanceRoutePrefix . '.index', ['activity_id' => $activity->id, 'status' => 'all']) }}"
+                       class="btn btn-outline-primary">
+                        <i class="bi bi-patch-check" aria-hidden="true"></i>
+                        <span>Verifikasi Presensi Kegiatan Ini</span>
+                    </a>
+                </div>
+            </x-card>
 
             <x-card title="Status Pelaksanaan" icon="bi-arrow-repeat">
                 <div class="mb-3">

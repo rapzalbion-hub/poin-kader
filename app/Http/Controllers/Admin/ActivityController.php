@@ -88,9 +88,33 @@ class ActivityController extends Controller
     {
         Gate::authorize('view', $activity);
 
-        $attendancesCount = $activity->attendances()->count();
-        $seatsTaken = $activity->seatsTaken();
+        $countsRow = \Illuminate\Support\Facades\DB::selectOne(
+            'SELECT
+                COUNT(*) AS total_count,
+                COUNT(*) FILTER (WHERE status = ?) AS pending_count,
+                COUNT(*) FILTER (WHERE status = ?) AS approved_count,
+                COUNT(*) FILTER (WHERE status = ?) AS rejected_count
+            FROM attendances
+            WHERE activity_id = ?',
+            [
+                \App\Enums\AttendanceStatus::Pending->value,
+                \App\Enums\AttendanceStatus::Approved->value,
+                \App\Enums\AttendanceStatus::Rejected->value,
+                $activity->id,
+            ]
+        );
+
+        $attendancesCount = (int) ($countsRow->total_count ?? 0);
+        $attendanceCounts = [
+            'pending' => (int) ($countsRow->pending_count ?? 0),
+            'approved' => (int) ($countsRow->approved_count ?? 0),
+            'rejected' => (int) ($countsRow->rejected_count ?? 0),
+        ];
+        $seatsTaken = $attendanceCounts['pending'] + $attendanceCounts['approved'];
+
+        $openQrSession = $activity->qrSessions()->open()->latest('opens_at')->first();
         $hasHistory = $attendancesCount > 0
+            || $openQrSession !== null
             || $activity->pointTransactions()->exists()
             || $activity->qrSessions()->exists();
         $periodWarning = $this->activityService->getPeriodCoverageWarning($activity);
@@ -98,7 +122,9 @@ class ActivityController extends Controller
         return view('activities.show', [
             'activity' => $activity,
             'attendancesCount' => $attendancesCount,
+            'attendanceCounts' => $attendanceCounts,
             'seatsTaken' => $seatsTaken,
+            'openQrSession' => $openQrSession,
             'hasHistory' => $hasHistory,
             'periodWarning' => $periodWarning,
             'routePrefix' => self::ROUTE_PREFIX,

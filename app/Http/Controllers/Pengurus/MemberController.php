@@ -27,9 +27,9 @@ class MemberController extends Controller
         Gate::authorize('viewAny', [User::class, UserRole::Anggota]);
 
         $filters = [
-            'q' => (string) $request->query('q', ''),
-            'organization' => (string) $request->query('organization', ''),
-            'status' => (string) $request->query('status', ''),
+            'q' => trim((string) $request->query('q', '')),
+            'organization' => strtoupper(trim((string) $request->query('organization', ''))),
+            'status' => strtolower(trim((string) $request->query('status', ''))),
         ];
 
         $membersList = $this->userManagementService->paginateMembers($filters, 12);

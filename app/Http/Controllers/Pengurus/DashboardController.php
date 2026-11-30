@@ -12,8 +12,12 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index(\Illuminate\Http\Request $request): View
     {
+        /** @var \App\Models\User $user */
+        $user = $request->user();
+        $user->loadMissing('member');
+
         // Gabungkan 3 hitungan utama dalam 1 query (tanpa membaca audit_logs)
         $statsRow = DB::selectOne(
             'SELECT
@@ -45,9 +49,26 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $pendingAttendancesList = \App\Models\Attendance::query()
+            ->with(['member.user', 'activity'])
+            ->where('status', AttendanceStatus::Pending->value)
+            ->latest('scanned_at')
+            ->limit(5)
+            ->get();
+
+        $lastOwnAttendance = null;
+        if ($user->member !== null) {
+            $lastOwnAttendance = $user->member->attendances()
+                ->with(['activity', 'earnTransaction'])
+                ->latest('scanned_at')
+                ->first();
+        }
+
         return view('pengurus.dashboard', [
             'stats' => $stats,
             'upcomingActivities' => $upcomingActivities,
+            'pendingAttendancesList' => $pendingAttendancesList,
+            'lastOwnAttendance' => $lastOwnAttendance,
         ]);
     }
 }

@@ -63,6 +63,13 @@ class AuditLogService
             'new_password',
             'remember_token',
             'token',
+            'token_hash',
+            'token_encrypted',
+            'manual_code',
+            'manual_code_hash',
+            'manual_code_encrypted',
+            'code',
+            't',
         ];
 
         $cleaned = [];

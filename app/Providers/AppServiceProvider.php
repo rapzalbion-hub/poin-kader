@@ -4,10 +4,14 @@ namespace App\Providers;
 
 use App\Enums\UserRole;
 use App\Models\Activity;
+use App\Models\Attendance;
 use App\Models\Member;
+use App\Models\QrAttendanceSession;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
+use App\Policies\AttendancePolicy;
 use App\Policies\MemberPolicy;
+use App\Policies\QrAttendanceSessionPolicy;
 use App\Policies\UserPolicy;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
@@ -30,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserPolicy::class);
         Gate::policy(Member::class, MemberPolicy::class);
         Gate::policy(Activity::class, ActivityPolicy::class);
+        Gate::policy(QrAttendanceSession::class, QrAttendanceSessionPolicy::class);
+        Gate::policy(Attendance::class, AttendancePolicy::class);
 
         // Gate dasar berdasarkan role
         Gate::define('admin', fn (User $user): bool => $user->isAdmin());
@@ -90,6 +96,28 @@ class AppServiceProvider extends ServiceProvider
             return Activity::query()
                 ->visibleToMember($user->member?->organization)
                 ->with('category')
+                ->findOrFail((int) $value);
+        });
+
+        // Route Binding {qr_session} untuk Admin & Pengurus
+        Route::bind('qr_session', function (string $value): QrAttendanceSession {
+            if (! ctype_digit($value)) {
+                abort(404);
+            }
+
+            return QrAttendanceSession::query()
+                ->with(['activity.category', 'creator'])
+                ->findOrFail((int) $value);
+        });
+
+        // Route Binding {attendance} untuk Admin & Pengurus
+        Route::bind('attendance', function (string $value): Attendance {
+            if (! ctype_digit($value)) {
+                abort(404);
+            }
+
+            return Attendance::query()
+                ->with(['member.user', 'activity.category', 'qrSession', 'verifier', 'earnTransaction'])
                 ->findOrFail((int) $value);
         });
     }

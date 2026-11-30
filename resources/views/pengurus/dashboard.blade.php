@@ -8,6 +8,14 @@
         title="Dashboard Pengurus"
         subtitle="Pantau data anggota, jadwal kegiatan, dan antrean verifikasi presensi kader.">
         <x-slot:actions>
+            <a href="{{ route('pengurus.scan.index') }}" class="btn btn-outline-primary">
+                <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
+                <span>Scan QR Presensi</span>
+            </a>
+            <a href="{{ route('pengurus.qr-sessions.index') }}" class="btn btn-outline-primary">
+                <i class="bi bi-qr-code" aria-hidden="true"></i>
+                <span>Buat Sesi Presensi</span>
+            </a>
             <a href="{{ route('pengurus.activities.create') }}" class="btn btn-primary">
                 <i class="bi bi-calendar-plus-fill" aria-hidden="true"></i>
                 <span>Buat Kegiatan</span>
@@ -128,11 +136,76 @@
         </div>
 
         <div class="col-12 col-lg-5">
-            <x-card title="Antrean Verifikasi Presensi" subtitle="Presensi kader yang membutuhkan persetujuan" icon="bi-patch-check" class="h-100">
-                <x-empty-state
-                    icon="bi-clipboard-check"
-                    title="Belum Ada Antrean Verifikasi"
-                    message="Daftar presensi anggota yang perlu diverifikasi pengurus akan muncul di sini." />
+            <x-card title="Antrean Verifikasi Presensi" subtitle="Presensi kader yang membutuhkan persetujuan" icon="bi-patch-check" class="mb-4">
+                <x-slot:headerActions>
+                    <a href="{{ route('pengurus.attendances.index') }}" class="btn btn-light btn-sm">
+                        <span>Verifikasi Semua</span>
+                        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                    </a>
+                </x-slot:headerActions>
+
+                @if (($pendingAttendancesList ?? collect())->isEmpty())
+                    <x-empty-state
+                        icon="bi-clipboard-check"
+                        title="Belum Ada Antrean Verifikasi"
+                        message="Daftar presensi anggota yang perlu diverifikasi pengurus akan muncul di sini." />
+                @else
+                    <div class="d-flex flex-column gap-2">
+                        @foreach ($pendingAttendancesList as $att)
+                            <div class="pk-mobile-stack-item mb-0 d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold text-dark small">{{ $att->member?->user?->name ?? 'Kader' }}</div>
+                                    <div class="text-muted" style="font-size: 0.78rem;">
+                                        {{ $att->activity?->title ?? 'Kegiatan' }} &bull; {{ $att->scanned_at?->format('d/m H:i') }} WIB
+                                    </div>
+                                </div>
+                                <a href="{{ route('pengurus.attendances.show', $att) }}" class="btn btn-outline-primary btn-sm">
+                                    Periksa
+                                </a>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </x-card>
+
+            <x-card title="Status Presensi Terakhir Saya" subtitle="Kehadiran pribadi Anda sebagai pengurus" icon="bi-person-check">
+                <x-slot:headerActions>
+                    <a href="{{ route('pengurus.my-attendances.index') }}" class="btn btn-light btn-sm">
+                        <span>Riwayat Saya</span>
+                    </a>
+                </x-slot:headerActions>
+
+                @if (empty($lastOwnAttendance))
+                    <x-empty-state
+                        icon="bi-qr-code-scan"
+                        title="Belum Ada Presensi Pribadi"
+                        message="Anda belum melakukan scan presensi pada kegiatan ranting.">
+                        <a href="{{ route('pengurus.scan.index') }}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
+                            <span>Scan QR Presensi</span>
+                        </a>
+                    </x-empty-state>
+                @else
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="fw-bold text-dark">{{ $lastOwnAttendance->activity?->title ?? 'Kegiatan' }}</div>
+                            <div class="text-muted small">
+                                Scan: {{ $lastOwnAttendance->scanned_at?->format('d/m/Y H:i') }} WIB
+                                &bull; Peran: {{ $lastOwnAttendance->participation_role?->label() }}
+                            </div>
+                            @if ($lastOwnAttendance->earnTransaction)
+                                <div class="text-success small fw-bold mt-1">
+                                    +{{ $lastOwnAttendance->earnTransaction->points }} Poin Diperoleh
+                                </div>
+                            @elseif ($lastOwnAttendance->isRejected() && $lastOwnAttendance->rejection_reason)
+                                <div class="text-danger small mt-1">
+                                    Alasan ditolak: {{ $lastOwnAttendance->rejection_reason }}
+                                </div>
+                            @endif
+                        </div>
+                        <x-status-badge :status="$lastOwnAttendance->status" />
+                    </div>
+                @endif
             </x-card>
         </div>
     </div>

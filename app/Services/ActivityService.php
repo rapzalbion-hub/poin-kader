@@ -20,6 +20,7 @@ class ActivityService
     public function __construct(
         private readonly AuditLogService $auditLogService,
         private readonly ActivityPosterService $activityPosterService,
+        private readonly QRCodeService $qrCodeService,
     ) {}
 
     public function escapeLike(string $search): string
@@ -373,6 +374,11 @@ class ActivityService
 
             $locked->status = $targetStatus;
             $locked->save();
+
+            // Jika kegiatan dipindahkan ke completed atau cancelled, tutup semua sesi QR terbuka kegiatan itu
+            if (in_array($targetStatus, [ActivityStatus::Completed, ActivityStatus::Cancelled], true)) {
+                $this->qrCodeService->closeOpenSessionsForActivity($locked->id);
+            }
 
             $this->auditLogService->record(
                 action: 'kegiatan_status_diubah',

@@ -217,5 +217,23 @@
             color: $pk-primary;
             font-weight: 600;
         }
+
+        &.pk-bottom-nav-highlight {
+            color: $pk-primary-dark;
+            font-weight: 700;
+
+            i {
+                background-color: $pk-primary;
+                color: #FFFFFF;
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.05rem;
+                box-shadow: 0 2px 6px rgba(4, 120, 87, 0.3);
+            }
+        }
     }
 }

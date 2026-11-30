@@ -25,8 +25,8 @@ class PengurusController extends Controller
         Gate::authorize('viewAny', [User::class, UserRole::Pengurus]);
 
         $filters = [
-            'q' => (string) $request->query('q', ''),
-            'status' => (string) $request->query('status', ''),
+            'q' => trim((string) $request->query('q', '')),
+            'status' => strtolower(trim((string) $request->query('status', ''))),
         ];
 
         $pengurusList = $this->userManagementService->paginatePengurus($filters, 12);

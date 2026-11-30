@@ -27,12 +27,22 @@
                     <h1 class="h4 fw-bold text-white mb-1">
                         Assalamu'alaikum, {{ $user->name }}!
                     </h1>
-                    <p class="small mb-0" style="color: #ECFDF5;">
+                    <p class="small mb-3" style="color: #ECFDF5;">
                         @if ($member?->nia)
                             NIA: <strong>{{ $member->nia }}</strong> &bull;
                         @endif
                         Tetap semangat mengikuti kegiatan dan berkhidmat di Ranting Nglarangan.
                     </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ route('anggota.scan.index') }}" class="btn btn-light fw-semibold text-dark">
+                            <i class="bi bi-qr-code-scan text-success" aria-hidden="true"></i>
+                            <span>Scan QR Presensi</span>
+                        </a>
+                        <a href="{{ route('anggota.attendances.index') }}" class="btn btn-outline-light">
+                            <i class="bi bi-clock-history" aria-hidden="true"></i>
+                            <span>Riwayat Presensi</span>
+                        </a>
+                    </div>
                 </div>
 
                 <div class="col-12 col-md-4 text-md-end">
@@ -89,14 +99,26 @@
             </x-card>
         </div>
 
-        {{-- Riwayat Presensi Terbaru --}}
+        {{-- Status & Riwayat Presensi Terbaru --}}
         <div class="col-12 col-lg-6">
-            <x-card title="Presensi Terbaru Saya" subtitle="Status verifikasi kehadiran kegiatan" icon="bi-clock-history" class="h-100">
+            <x-card title="Status Presensi Terakhir Saya" subtitle="Status verifikasi kehadiran kegiatan" icon="bi-clock-history" class="h-100">
+                <x-slot:headerActions>
+                    <a href="{{ route('anggota.attendances.index') }}" class="btn btn-light btn-sm">
+                        <span>Lihat Semua</span>
+                        <i class="bi bi-arrow-right-short" aria-hidden="true"></i>
+                    </a>
+                </x-slot:headerActions>
+
                 @if ($recentAttendances->isEmpty())
                     <x-empty-state
                         icon="bi-qr-code-scan"
                         title="Belum Ada Riwayat Presensi"
-                        message="Riwayat kehadiran Anda pada kegiatan ranting akan ditampilkan di sini." />
+                        message="Riwayat kehadiran Anda pada kegiatan ranting akan ditampilkan di sini.">
+                        <a href="{{ route('anggota.scan.index') }}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
+                            <span>Scan QR Presensi</span>
+                        </a>
+                    </x-empty-state>
                 @else
                     <div class="d-flex flex-column gap-2">
                         @foreach ($recentAttendances as $attendance)
@@ -104,8 +126,14 @@
                                 <div>
                                     <div class="fw-semibold text-dark small">{{ $attendance->activity?->title ?? 'Kegiatan' }}</div>
                                     <div class="text-muted" style="font-size: 0.78rem;">
-                                        {{ $attendance->scanned_at?->format('d/m/Y H:i') }}
+                                        {{ $attendance->scanned_at?->format('d/m/Y H:i') }} WIB
+                                        &bull; {{ $attendance->participation_role?->label() }}
                                     </div>
+                                    @if ($attendance->isRejected() && $attendance->rejection_reason)
+                                        <div class="text-danger" style="font-size: 0.75rem;">
+                                            Alasan: {{ $attendance->rejection_reason }}
+                                        </div>
+                                    @endif
                                 </div>
                                 @if ($attendance->status)
                                     <x-status-badge :status="$attendance->status" />
